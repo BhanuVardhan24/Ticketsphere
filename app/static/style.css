@@ -1,0 +1,31 @@
+:root { font: 16px/1.5 "Segoe UI",system-ui,sans-serif; color:#142e29; background:#f5f4ec; }
+* { box-sizing:border-box; }
+body { margin:0; }
+.wrap { max-width:1060px; margin:auto; padding:0 24px; }
+header { background:#123d34; color:white; }
+.brand { display:flex; align-items:center; gap:12px; height:70px; font-weight:750; font-size:21px; }
+.mark { display:grid; place-items:center; background:#ddf38c; color:#123d34; width:34px; height:34px; border-radius:9px; }
+h1 { font:600 clamp(40px,7vw,72px)/1.05 Georgia,serif; letter-spacing:-.055em; margin:48px 0 24px; }
+nav { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:26px; }
+button,input { font:inherit; }
+button { cursor:pointer; color:inherit; }
+nav button,.seat { background:#fff; border:1px solid #b8c7b9; border-radius:8px; padding:7px 16px; }
+button[aria-pressed="true"] { background:#164c40; color:white; }
+.layout { display:grid; grid-template-columns:1fr 1.1fr; gap:24px; align-items:start; padding-bottom:48px; }
+.event,.panel { background:#fffef9; border:1px solid #ccd5c8; border-radius:16px; }
+.event { display:block; width:100%; text-align:left; padding:20px; margin-bottom:12px; }
+.event.active { border:2px solid #246452; padding:19px; }
+.event small { color:#476c5d; font-weight:700; }
+.event strong { display:block; font:600 25px Georgia,serif; margin:5px 0; }
+.panel { padding:24px; }
+h2 { font:600 30px Georgia,serif; margin:0; }
+#details { color:#476657; }
+#seats { display:grid; grid-template-columns:repeat(6,1fr); gap:7px; margin:20px 0; }
+.seat { padding:8px 0; font-weight:650; }
+.seat:disabled { background:#e4e6df; color:#747c74; text-decoration:line-through; cursor:default; }
+label,input,.confirm { display:block; width:100%; }
+input { border:1px solid #a5b7a9; border-radius:8px; padding:10px; margin:5px 0 12px; }
+.confirm { border:0; border-radius:8px; padding:12px; background:#164c40; color:white; font-weight:700; }
+.confirm:disabled { background:#d8ded4; color:#566454; cursor:default; }
+#message { overflow-wrap:anywhere; margin-bottom:0; }
+@media(max-width:700px) { .layout { grid-template-columns:1fr; } .wrap { padding:0 16px; } }
