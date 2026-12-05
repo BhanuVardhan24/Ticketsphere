@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>TicketSphere | Book a seat</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script defer src="/static/app.js"></script>
+</head>
+<body>
+  <header><div class="wrap brand"><span class="mark">T</span> TicketSphere</div></header>
+  <main class="wrap">
+    <h1>Book your next seat.</h1>
+    <nav id="filters" aria-label="Filter by category"></nav>
+    <div class="layout">
+      <section aria-label="Events"><div id="events"></div></section>
+      <section class="panel" aria-labelledby="selection">
+        <h2 id="selection">Choose an event</h2>
+        <p id="details"></p>
+        <div id="seats" aria-label="Seat map"></div>
+        <form id="checkout">
+          <label for="passenger">Passenger name</label>
+          <input id="passenger" maxlength="80" required autocomplete="name">
+          <button class="confirm" id="confirm" disabled>Choose a seat</button>
+        </form>
+        <p id="message" role="status"></p>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
