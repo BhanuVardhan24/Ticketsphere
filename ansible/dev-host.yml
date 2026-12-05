@@ -1,0 +1,26 @@
+---
+- name: Prepare the TicketSphere development host
+  hosts: localhost
+  connection: local
+  gather_facts: true
+  become: true
+
+  tasks:
+    - name: Install base packages for development and tool verification
+      ansible.builtin.apt:
+        name:
+          - ca-certificates
+          - curl
+          - git
+          - gh
+          - pre-commit
+          - gnupg
+          - jq
+          - make
+          - openssh-client
+          - python3
+          - python3-venv
+          - unzip
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
