@@ -1,0 +1,41 @@
+name: Dev host checks
+
+on:
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify Ubuntu host setup
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out the feature branch changes
+        uses: actions/checkout@v4
+
+      - name: Install Ansible
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ansible-core
+
+      - name: Validate playbook syntax
+        run: |
+          ansible-playbook -i localhost, ansible/dev-host.yml --syntax-check
+          ansible-playbook -i localhost, ansible/aws-cli.yml --syntax-check
+
+      - name: Apply base host configuration
+        run: ansible-playbook -i localhost, ansible/dev-host.yml
+
+      - name: Apply AWS CLI configuration
+        run: ansible-playbook -i localhost, ansible/aws-cli.yml
+
+      - name: Verify installed tools
+        run: |
+          git --version
+          gh --version
+          /usr/local/bin/aws --version

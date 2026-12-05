@@ -1,0 +1,79 @@
+---
+- name: Install AWS CLI v2 on the development host
+  hosts: localhost
+  connection: local
+  gather_facts: true
+  become: true
+
+  vars:
+    aws_cli_archives:
+      x86_64: awscli-exe-linux-x86_64.zip
+      aarch64: awscli-exe-linux-aarch64.zip
+    aws_cli_install_dir: /usr/local/aws-cli
+    aws_cli_bin_dir: /usr/local/bin
+
+  tasks:
+    - name: Check that AWS supplies an installer for this architecture
+      ansible.builtin.assert:
+        that:
+          - ansible_architecture in aws_cli_archives
+        fail_msg: "Unsupported CPU architecture: {{ ansible_architecture }}"
+
+    - name: Ensure unzip is available
+      ansible.builtin.apt:
+        name: unzip
+        state: present
+
+    - name: Check for the installed AWS CLI v2 binary
+      ansible.builtin.stat:
+        path: "{{ aws_cli_install_dir }}/v2/current/bin/aws"
+      register: aws_cli_binary
+
+    - name: Install AWS CLI v2
+      when: not aws_cli_binary.stat.exists
+      block:
+        - name: Create a temporary installer directory
+          ansible.builtin.tempfile:
+            state: directory
+            prefix: ticketsphere-awscli-
+          register: aws_cli_temp
+
+        - name: Download and extract the official AWS CLI archive
+          ansible.builtin.unarchive:
+            src: "https://awscli.amazonaws.com/{{ aws_cli_archives[ansible_architecture] }}"
+            dest: "{{ aws_cli_temp.path }}"
+            remote_src: true
+
+        - name: Run the AWS CLI installer
+          ansible.builtin.command:
+            argv:
+              - "{{ aws_cli_temp.path }}/aws/install"
+              - --install-dir
+              - "{{ aws_cli_install_dir }}"
+              - --bin-dir
+              - "{{ aws_cli_bin_dir }}"
+
+      always:
+        - name: Remove temporary installer files
+          ansible.builtin.file:
+            path: "{{ aws_cli_temp.path }}"
+            state: absent
+          when: aws_cli_temp.path is defined
+
+    - name: Ensure the aws command points to the managed installation
+      ansible.builtin.file:
+        src: "{{ aws_cli_install_dir }}/v2/current/bin/aws"
+        dest: "{{ aws_cli_bin_dir }}/aws"
+        state: link
+
+    - name: Read the installed AWS CLI version
+      ansible.builtin.command:
+        argv:
+          - "{{ aws_cli_bin_dir }}/aws"
+          - --version
+      register: aws_cli_version
+      changed_when: false
+
+    - name: Display the installed version
+      ansible.builtin.debug:
+        msg: "{{ aws_cli_version.stdout }}"
