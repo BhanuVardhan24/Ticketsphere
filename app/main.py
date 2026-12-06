@@ -7,7 +7,7 @@ import secrets
 from contextlib import asynccontextmanager
 from datetime import date
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal
 from uuid import UUID, uuid4
 
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
@@ -110,6 +110,7 @@ def current_account(request: Request):
                 return row
     raise HTTPException(401, "Please sign in")
 
+CurrentAccount = Annotated[dict, Depends(current_account)]
 
 @app.get("/")
 def home():
@@ -194,12 +195,12 @@ def logout(request: Request, response: Response):
 
 
 @app.get("/api/me")
-def me(account=Depends(current_account)):
+def me(account: CurrentAccount):
     return {"display_name": account["display_name"]}
 
 
 @app.get("/api/events")
-def events(response: Response, account=Depends(current_account)):
+def events(response: Response, account: CurrentAccount):
     response.headers["Cache-Control"] = "private, no-store"
     cache_status = "MISS"
     try:
@@ -228,7 +229,7 @@ def events(response: Response, account=Depends(current_account)):
 
 
 @app.get("/api/events/{event_id}/seats")
-def seats(event_id: int, response: Response, account=Depends(current_account)):
+def seats(event_id: int, response: Response, account: CurrentAccount):
     response.headers["Cache-Control"] = "private, no-store"
     with app.state.db.connection() as conn:
         rows = conn.execute(
@@ -272,7 +273,7 @@ def process_payment(conn, payment, account):
 
 
 @app.post("/api/events/{event_id}/checkout")
-def checkout(event_id: int, body: Checkout, account=Depends(current_account)):
+def checkout(event_id: int, body: Checkout, account: CurrentAccount):
     with app.state.db.connection() as conn:
         seat = conn.execute(
             """SELECT 1 FROM seats s JOIN events e ON e.id = s.event_id
@@ -299,7 +300,7 @@ def checkout(event_id: int, body: Checkout, account=Depends(current_account)):
 
 
 @app.post("/api/payments/{payment_id}/retry")
-def retry(payment_id: UUID, account=Depends(current_account)):
+def retry(payment_id: UUID, account: CurrentAccount):
     with app.state.db.connection() as conn:
         payment = conn.execute(
             """SELECT * FROM payments WHERE id = %s AND account_id = %s FOR UPDATE""",
