@@ -2,30 +2,34 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>TicketSphere | Book a seat</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TicketSphere | Sign in</title>
   <link rel="stylesheet" href="/static/style.css">
-  <script defer src="/static/app.js"></script>
+  <script defer src="/static/auth.js"></script>
 </head>
 <body>
   <header><div class="wrap brand"><span class="mark">T</span> TicketSphere</div></header>
-  <main class="wrap">
-    <h1>Book your next seat.</h1>
-    <nav id="filters" aria-label="Filter by category"></nav>
-    <div class="layout">
-      <section aria-label="Events"><div id="events"></div></section>
-      <section class="panel" aria-labelledby="selection">
-        <h2 id="selection">Choose an event</h2>
-        <p id="details"></p>
-        <div id="seats" aria-label="Seat map"></div>
-        <form id="checkout">
-          <label for="passenger">Passenger name</label>
-          <input id="passenger" maxlength="80" required autocomplete="name">
-          <button class="confirm" id="confirm" disabled>Choose a seat</button>
-        </form>
-        <p id="message" role="status"></p>
-      </section>
-    </div>
+  <main class="wrap auth-wrap">
+    <section class="panel">
+      <h1 id="heading">Sign in</h1>
+      <p>Access your movie, bus, and train bookings.</p>
+      <nav aria-label="Account options">
+        <button type="button" id="login-mode" aria-pressed="true">Sign in</button>
+        <button type="button" id="signup-mode" aria-pressed="false">Create account</button>
+      </nav>
+      <form id="auth">
+        <div id="name-row" hidden>
+          <label for="name">Your name</label>
+          <input id="name" autocomplete="name" maxlength="80">
+        </div>
+        <label for="email">Email</label>
+        <input id="email" type="email" autocomplete="email" maxlength="254" required>
+        <label for="password">Password</label>
+        <input id="password" type="password" autocomplete="current-password" maxlength="128" required>
+        <button class="confirm" id="submit">Sign in</button>
+      </form>
+      <p id="message" role="status"></p>
+    </section>
   </main>
 </body>
 </html>

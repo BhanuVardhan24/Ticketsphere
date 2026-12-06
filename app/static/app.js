@@ -1,66 +1,84 @@
 const el = id => document.getElementById(id);
-let catalog = [], active = null, seat = null, filter = "All", busy = false;
-let mapRequest = 0;
+let catalog = [], active = null, seat = null, filter = "All";
+let busy = false, mapVersion = 0, requestId = null, retryId = null;
 
-async function api(path, options) {
-  const response = await fetch(path, options);
-  const body = await response.json();
-  if (!response.ok) throw new Error(typeof body.detail === "string" ? body.detail : "Check your booking details.");
-  return body;
+async function api(path, options = {}) {
+  const res = await fetch(path, { cache: "no-store", ...options });
+  if (res.status === 401) {
+    location.replace("/");
+    throw new Error("Session expired.");
+  }
+  const data = await res.json();
+  if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Request failed.");
+  return data;
 }
 
-function button(text, action) {
-  const b = document.createElement("button");
-  b.type = "button";
-  b.textContent = text;
-  b.onclick = action;
-  return b;
+function button(label, action) {
+  const node = document.createElement("button");
+  node.type = "button";
+  node.textContent = label;
+  node.onclick = action;
+  return node;
 }
 
-function checkout() {
-  el("confirm").disabled = !seat || busy;
-  el("confirm").textContent = busy ? "Booking…" : seat ? `Book seat ${seat} · ₹${active.price_inr}` : "Choose a seat";
+function controls() {
+  el("pay").disabled = busy || !seat || Boolean(retryId);
+  el("pay").textContent = seat ? `Pay ₹${active.price_inr} · Seat ${seat}` : "Choose a seat";
+  el("retry").hidden = !retryId;
+  el("retry").disabled = busy;
+  el("scenario").disabled = busy;
+}
+
+function clearAttempt() {
+  requestId = null;
+  retryId = null;
+  el("message").textContent = "";
+  controls();
 }
 
 function renderCatalog() {
   el("filters").replaceChildren();
-  for (const category of ["All", "Movie", "Train", "Bus"]) {
+  for (const category of ["All", "Movie", "Bus", "Train"]) {
     const b = button(category, () => {
       if (busy) return;
       filter = category;
-      const next = catalog.find(e => category === "All" || e.category === category);
-      if (next) selectEvent(next);
+      selectEvent(catalog.find(e => filter === "All" || e.category === filter));
     });
-    b.setAttribute("aria-pressed", category === filter);
+    b.setAttribute("aria-pressed", String(category === filter));
     el("filters").append(b);
   }
   el("events").replaceChildren();
   for (const e of catalog.filter(e => filter === "All" || e.category === filter)) {
     const b = button("", () => { if (!busy) selectEvent(e); });
     b.className = e.id === active?.id ? "event active" : "event";
-    for (const [tag, value] of [["small", e.category], ["strong", e.title], ["span", `${e.venue} · ${e.departure}`]]) {
-      const node = document.createElement(tag);
-      node.textContent = value;
-      b.append(node);
+    for (const [tag, value] of [
+      ["small", e.category], ["strong", e.title],
+      ["span", `${e.venue} · ${e.departure} · ₹${e.price_inr}`]
+    ]) {
+      const child = document.createElement(tag);
+      child.textContent = value;
+      b.append(child);
     }
     el("events").append(b);
   }
 }
 
 async function refreshMap() {
-  const request = ++mapRequest;
+  const version = ++mapVersion;
   seat = null;
-  checkout();
+  controls();
   el("seats").replaceChildren();
   try {
     const rows = await api(`/api/events/${active.id}/seats`);
-    if (request !== mapRequest) return;
+    if (version !== mapVersion) return;
     for (const row of rows) {
-      const b = button(row.seat_no, () => {
+      const b = button(String(row.seat_no), () => {
         if (busy) return;
         seat = row.seat_no;
-        for (const other of el("seats").children) other.setAttribute("aria-pressed", other === b);
-        checkout();
+        clearAttempt();
+        for (const other of el("seats").children) {
+          other.setAttribute("aria-pressed", String(other === b));
+        }
       });
       b.className = "seat";
       b.disabled = !row.available;
@@ -69,46 +87,79 @@ async function refreshMap() {
       el("seats").append(b);
     }
   } catch (err) {
-    if (request === mapRequest) el("message").textContent += ` Seat map unavailable. ${err.message}`;
+    if (version === mapVersion) el("error").textContent = err.message;
   }
 }
 
 function selectEvent(e) {
+  if (!e) return;
   active = e;
+  clearAttempt();
   el("selection").textContent = e.title;
-  el("details").textContent = `${e.departure} · ₹${e.price_inr} per seat`;
-  el("message").textContent = "";
+  el("details").textContent = `${e.venue} · ${e.departure}`;
   renderCatalog();
   return refreshMap();
 }
 
-el("checkout").onsubmit = async event => {
-  event.preventDefault();
-  if (busy || !seat || !active) return;
-  const passenger = el("passenger").value.trim();
-  if (!passenger) {
-    el("message").textContent = "Enter a passenger name.";
-    return;
-  }
+async function pay(retry) {
+  if (busy || !seat) return;
   busy = true;
-  checkout();
+  controls();
   try {
-    const receipt = await api(`/api/events/${active.id}/bookings`, {
+    requestId ??= crypto.randomUUID();
+    const path = retry ? `/api/payments/${retryId}/retry` : `/api/events/${active.id}/checkout`;
+    const options = retry ? { method: "POST" } : {
       method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({seat_no: seat, passenger})
-    });
-    el("message").textContent = `Booked seat ${receipt.seat_no} for ${receipt.passenger}. Reference ${receipt.reference}`;
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ seat_no: seat, scenario: el("scenario").value, request_id: requestId })
+    };
+    const result = await api(path, options);
+    retryId = null;
+    if (result.status === "succeeded") {
+      el("message").textContent = `Payment successful on attempt ${result.attempts}. Seat ${seat} booked. Reference ${result.booking_ref}`;
+      requestId = null;
+      await refreshMap();
+    } else if (result.status === "seat_taken") {
+      el("message").textContent = "Another passenger booked this seat. Choose a different seat.";
+      requestId = null;
+      await refreshMap();
+    } else {
+      el("message").textContent = `Payment failed on attempt ${result.attempts}. Your seat was not booked.`;
+      if (result.scenario === "retry_success") retryId = result.id;
+      else requestId = null;
+    }
   } catch (err) {
-    el("message").textContent = err.message;
+    el("message").textContent = `${err.message} You can try the same action again.`;
   } finally {
-    await refreshMap();
     busy = false;
-    checkout();
+    controls();
+  }
+}
+
+el("scenario").onchange = clearAttempt;
+el("pay").onclick = () => pay(false);
+el("retry").onclick = () => pay(true);
+el("logout").onclick = async () => {
+  try {
+    await api("/api/logout", { method: "POST" });
+    location.replace("/");
+  } catch (err) {
+    el("error").textContent = err.message;
   }
 };
 
-api("/api/events").then(rows => {
-  catalog = rows;
-  if (rows.length) selectEvent(rows[0]);
-}).catch(err => { el("message").textContent = `Catalog unavailable. ${err.message}`; });
+async function start() {
+  const user = await api("/api/me");
+  catalog = await api("/api/events");
+  el("booking").hidden = false;
+  if (!catalog.length) {
+    el("summary").textContent = "No listings for this date.";
+    return;
+  }
+  const day = new Intl.DateTimeFormat("en-IN", { dateStyle: "full" })
+    .format(new Date(`${catalog[0].service_date}T12:00:00`));
+  el("summary").textContent = `${day} · ${catalog.length} listings · Signed in as ${user.display_name}`;
+  await selectEvent(catalog[0]);
+}
+
+start().catch(err => { el("error").textContent = err.message; });

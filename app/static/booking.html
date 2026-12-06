@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TicketSphere | Book tickets</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script defer src="/static/app.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap brand">
+      <span class="mark">T</span> TicketSphere
+      <button type="button" id="logout">Sign out</button>
+    </div>
+  </header>
+  <main class="wrap" id="booking" hidden>
+    <h1>Book your next seat.</h1>
+    <p id="summary"></p>
+    <nav id="filters" aria-label="Filter listings"></nav>
+    <div class="layout">
+      <section id="events" aria-label="Listings"></section>
+      <section class="panel">
+        <h2 id="selection">Choose a listing</h2>
+        <p id="details"></p>
+        <div id="seats" aria-label="Seat map"></div>
+        <label for="scenario">Payment simulation</label>
+        <select id="scenario">
+          <option value="success">Payment succeeds</option>
+          <option value="failed">Payment fails</option>
+          <option value="retry_success">First attempt fails, retry succeeds</option>
+        </select>
+        <button class="confirm" id="pay" disabled>Choose a seat</button>
+        <button class="confirm" id="retry" hidden>Retry payment</button>
+        <p id="message" role="status"></p>
+      </section>
+    </div>
+  </main>
+  <p class="wrap" id="error" role="alert"></p>
+</body>
+</html>
