@@ -1,2 +1,23 @@
 
 .env
+
+# Environment secrets
+.env
+.env.*
+
+# Terraform dependencies
+**/.terraform/
+
+# Terraform state
+*.tfstate
+*.tfstate.*
+
+# Terraform plans
+*.tfplan
+
+# Terraform variables
+*.tfvars
+*.tfvars.json
+
+# Terraform crash logs
+crash.log
