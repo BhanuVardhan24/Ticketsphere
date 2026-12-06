@@ -29,3 +29,11 @@ input { border:1px solid #a5b7a9; border-radius:8px; padding:10px; margin:5px 0 
 .confirm:disabled { background:#d8ded4; color:#566454; cursor:default; }
 #message { overflow-wrap:anywhere; margin-bottom:0; }
 @media(max-width:700px) { .layout { grid-template-columns:1fr; } .wrap { padding:0 16px; } }
+[hidden] { display: none !important; }
+.auth-wrap { max-width: 520px; padding-top: 56px; }
+.auth-wrap h1 { margin: 0 0 12px; font-size: 48px; }
+.auth-wrap nav { margin: 20px 0; }
+#logout { margin-left: auto; border: 1px solid #83a89a; border-radius: 8px; background: transparent; color: white; padding: 6px 14px; }
+#scenario { width: 100%; margin: 6px 0 15px; padding: 10px; border-radius: 8px; font: inherit; }
+#retry { margin-top: 10px; background: #725019; }
+#error { color: #8b3025; }
