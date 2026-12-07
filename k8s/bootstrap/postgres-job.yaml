@@ -1,0 +1,66 @@
+apiVersion: batch/v1
+kind: Job
+
+metadata:
+  name: ticketsphere-postgres-bootstrap
+  namespace: ticketsphere
+
+spec:
+  backoffLimit: 1
+  activeDeadlineSeconds: 300
+
+  template:
+    metadata:
+      labels:
+        app: ticketsphere-postgres-bootstrap
+
+    spec:
+      restartPolicy: Never
+
+      automountServiceAccountToken: false
+
+      containers:
+        - name: postgres-bootstrap
+
+          image: postgres:17-alpine
+
+          command:
+            - psql
+
+          args:
+            - "-X"
+            - "-v"
+            - "ON_ERROR_STOP=1"
+            - "-f"
+            - "/schema/bootstrap-aws.sql"
+
+          envFrom:
+            - secretRef:
+                name: ticketsphere-db-bootstrap
+
+          env:
+            - name: PGSSLMODE
+              value: require
+
+            - name: PGCONNECT_TIMEOUT
+              value: "10"
+
+          volumeMounts:
+            - name: schema
+              mountPath: /schema
+              readOnly: true
+
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+
+            limits:
+              cpu: 250m
+              memory: 256Mi
+
+      volumes:
+        - name: schema
+
+          configMap:
+            name: ticketsphere-db-schema

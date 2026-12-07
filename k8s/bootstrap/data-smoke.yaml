@@ -1,0 +1,131 @@
+apiVersion: batch/v1
+kind: Job
+
+metadata:
+  name: ticketsphere-data-smoke
+  namespace: ticketsphere
+
+spec:
+  backoffLimit: 1
+  activeDeadlineSeconds: 180
+
+  template:
+    spec:
+      restartPolicy: Never
+
+      automountServiceAccountToken: false
+
+      containers:
+        - name: data-smoke
+
+          image: 453508536779.dkr.ecr.ap-south-1.amazonaws.com/ticketsphere/api@sha256:53f98f0760a6fe282987f3604352e61e319dfd4bdca86c130bfedcfbc1ce0a0e
+
+          imagePullPolicy: Always
+
+          command:
+            - python
+            - -c
+
+          args:
+            - |
+              import os
+              import psycopg
+              import redis
+              import uuid
+
+              print("Testing RDS PostgreSQL", flush=True)
+
+              with psycopg.connect(
+                  os.environ["DATABASE_URL"],
+                  connect_timeout=10
+              ) as conn:
+
+                  user = conn.execute(
+                      "SELECT current_user"
+                  ).fetchone()[0]
+
+                  assert user == "ticketsphere_app"
+
+                  count = conn.execute(
+                      "SELECT count(*) FROM events"
+                  ).fetchone()[0]
+
+                  assert count == 9
+
+                  seats = conn.execute(
+                      "SELECT count(*) FROM seats"
+                  ).fetchone()[0]
+
+                  print("Actual seat count:", seats, flush=True)
+
+                  assert seats == count * 24, (
+                  f"Expected {count * 24} seats, found {seats}"
+                  )
+
+                  tls = conn.execute(
+                      "SELECT ssl FROM pg_stat_ssl "
+                      "WHERE pid = pg_backend_pid()"
+                  ).fetchone()[0]
+
+                  assert tls
+
+                  print("RDS connection: PASS")
+                  print("Application user:", user)
+                  print("Events:", count)
+                  print("Seats:", seats)
+                  print("PostgreSQL TLS:", tls)
+
+              print("Testing ElastiCache Redis", flush=True)
+
+              cache = redis.Redis.from_url(
+                  os.environ["REDIS_URL"],
+                  decode_responses=True,
+                  socket_connect_timeout=10,
+                  socket_timeout=10
+              )
+
+              assert cache.ping()
+
+              key = f"ticketsphere:smoke:{uuid.uuid4()}"
+
+              cache.setex(key, 60, "healthy")
+
+              assert cache.get(key) == "healthy"
+
+              cache.delete(key)
+
+              cache.close()
+
+              print("Redis connection: PASS")
+              print("Redis write/read/delete: PASS")
+              print("ALL DATA CONNECTIVITY TESTS PASSED")
+
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: ticketsphere-db-bootstrap
+                  key: DATABASE_URL
+
+            - name: REDIS_URL
+              valueFrom:
+                secretKeyRef:
+                  name: ticketsphere-db-bootstrap
+                  key: REDIS_URL
+
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+
+            limits:
+              cpu: 250m
+              memory: 256Mi
+
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+
+            capabilities:
+              drop:
+                - ALL
