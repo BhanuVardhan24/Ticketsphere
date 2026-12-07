@@ -1,0 +1,63 @@
+apiVersion: v1
+kind: Pod
+
+metadata:
+  name: ticketsphere-ecr-smoke
+  namespace: ticketsphere
+
+  labels:
+    app: ticketsphere
+    purpose: ecr-smoke
+
+spec:
+  restartPolicy: Never
+
+  automountServiceAccountToken: false
+
+  containers:
+    - name: smoke
+
+      image: 453508536779.dkr.ecr.ap-south-1.amazonaws.com/ticketsphere/api@sha256:53f98f0760a6fe282987f3604352e61e319dfd4bdca86c130bfedcfbc1ce0a0e
+
+      imagePullPolicy: Always
+
+      command:
+        - python
+        - -c
+
+      args:
+        - |
+          import os
+          import fastapi
+          import psycopg
+          import redis
+          import uvicorn
+
+          print("TicketSphere V1 image pulled successfully")
+          print("FastAPI:", fastapi.__version__)
+          print("Psycopg:", psycopg.__version__)
+          print("Redis:", redis.__version__)
+          print("Uvicorn:", uvicorn.__version__)
+          print("Container UID:", os.getuid())
+
+          assert os.getuid() != 0
+          assert os.path.isfile("/srv/main.py")
+
+          print("ECR SMOKE TEST PASSED")
+
+      resources:
+        requests:
+          cpu: 50m
+          memory: 64Mi
+
+        limits:
+          cpu: 250m
+          memory: 256Mi
+
+      securityContext:
+        runAsNonRoot: true
+        allowPrivilegeEscalation: false
+
+        capabilities:
+          drop:
+            - ALL
