@@ -1,0 +1,22 @@
+clusterName: ticketsphere-mumbai
+
+region: ap-south-1
+
+vpcId: vpc-08e7a02b52ebe5ccb
+
+replicaCount: 2
+
+serviceAccount:
+  create: true
+  name: aws-load-balancer-controller
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+enableServiceMutatorWebhook: false

@@ -1,0 +1,175 @@
+# TicketSphere — Engineering Journal
+
+## Project objective
+
+Build and operate a transactional ticket-booking platform on AWS
+using Terraform, EKS, GitHub Actions, GitOps, managed data services,
+observability and progressive delivery.
+
+## Environment
+
+- Region: ap-south-1
+- Cluster: ticketsphere-mumbai
+- Kubernetes: 1.37
+- VPC CIDR: 10.50.0.0/16
+- Availability zones: ap-south-1a and ap-south-1b
+- Worker type: t3.large
+- Initial workers: 2
+
+## Phase 1 — Development environment
+
+- Ubuntu EC2 development host
+- VS Code Remote SSH
+- Ansible bootstrap
+- GitHub CLI and AWS CLI
+- Feature branches and pull requests
+
+## Phase 2 — Application
+
+- FastAPI
+- PostgreSQL
+- Redis
+- Docker Compose
+- Authentication
+- Payment simulation
+- Nine listings
+- Three categories
+- 216 seats
+- Concurrent booking and idempotency tests
+
+### Incident
+
+API readiness failed because the bookings table was missing.
+
+Diagnosis:
+- Liveness and readiness endpoint checks
+- PostgreSQL connection verification
+- Direct schema inspection
+
+Resolution:
+- Applied the database initialization SQL
+- Verified readiness and booking functionality
+
+## Phase 3 — Infrastructure foundation
+
+- S3 Terraform remote state
+- Native S3 state locking
+- Bucket versioning
+- Encryption
+- ECR immutable repository
+- Image lifecycle policy
+
+## Phase 4 — CI
+
+- GitHub Actions
+- Gitleaks
+- Ruff
+- Integration tests
+- Concurrency tests
+- Trivy
+- GitHub OIDC
+- ECR publishing
+
+### Incidents
+
+- Ruff B008 dependency injection warnings
+- Vulnerable Python packaging dependencies
+- Debian OpenSSL and zstd vulnerabilities
+
+### Resolution
+
+- FastAPI Annotated dependencies
+- Multi-stage Docker builds
+- Runtime packaging tool removal
+- Patched Debian packages
+- Image vulnerability verification
+
+### Verified initial V1 image digest
+
+sha256:53f98f0760a6fe282987f3604352e61e319dfd4bdca86c130bfedcfbc1ce0a0e
+
+## Phase 5 — Networking and EKS
+
+- Dedicated VPC
+- Six subnets
+- Internet Gateway
+- Single NAT Gateway
+- Private workers
+- Restricted Kubernetes API
+- Managed node group
+- EKS managed add-ons
+- ECR image pull smoke test
+
+## Phase 5.1 — CI optimization
+
+- Pull request validation
+- Main push path filtering
+- Application-only image publishing
+
+## Phase 6 — Managed data infrastructure
+
+- RDS PostgreSQL
+- ElastiCache Redis
+- AWS Secrets Manager
+- SQS and DLQ
+- EKS Pod Identity
+- Database bootstrap Job
+- Database connectivity Job
+
+### Incident
+
+Incorrect expected seat inventory in the data smoke test.
+
+Expected by test: 72
+Correct inventory: 216
+
+Resolution:
+- Calculate seat inventory using listing count multiplied by 24.
+
+## Phase 7 — Platform foundation
+
+Status: In progress
+
+### Planned verification
+
+- AWS Load Balancer Controller
+- External Secrets Operator
+- Argo CD
+- EBS CSI Driver
+- Metrics Server
+- Persistent volume replacement test
+- Cluster capacity baseline
+
+### Record after verification
+
+- Installed chart versions:
+- Node CPU utilization:
+- Node memory utilization:
+- Pod count per node:
+- Available pod capacity:
+- Issues encountered:
+- Resolutions:
+
+## Future critical tests
+
+- C1: Load, flash sale and transactional correctness
+- C2: Worker node replacement
+- C3: Individual pod termination
+- C4: Tenant isolation and ALB target failure
+- C5: Dependency failure and database saturation
+- C6: RDS point-in-time recovery
+- C7: Managed database failover
+
+## Future releases
+
+- V1: Stable application and complete observability
+- V2: Second date and enhanced retry handling
+- V3: Third date and resilience improvements
+- V4: Fault injection and rollback
+
+## Portfolio evidence
+
+Collect sanitized screenshots, dashboards, release history,
+incident timelines, measured performance and recovery results.
+
+Prepare final interview guidebook before infrastructure teardown.
