@@ -61,6 +61,20 @@ jobs:
         run: |
           ruff check app tests
 
+      - name: Configure Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Validate frontend JavaScript
+        run: |
+          node --check app/static/app.js
+          node --check app/static/auth.js
+
+      - name: Test HTTP payment UUID compatibility
+        run: |
+          node tests/http-uuid.test.cjs
+
       - name: Generate temporary PostgreSQL password
         run: |
           PASSWORD=$(openssl rand -hex 24)
