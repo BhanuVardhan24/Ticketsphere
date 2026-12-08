@@ -173,3 +173,68 @@ Collect sanitized screenshots, dashboards, release history,
 incident timelines, measured performance and recovery results.
 
 Prepare final interview guidebook before infrastructure teardown.
+
+## Phase 7 — Platform completion
+
+- AWS Load Balancer Controller installed
+- External Secrets Operator installed
+- Secrets Manager synchronization configured
+- Argo CD installed
+- EBS CSI Driver installed
+- Metrics Server installed
+- Persistent storage replacement tested
+
+### IAM policy incident
+
+Terraform attempted to attach an invalid EBS CSI policy ARN
+containing the service-role path.
+
+The correct AmazonEBSCSIDriverPolicyV2 ARN was identified.
+The manually attached policy was reconciled with Terraform.
+
+### Cluster capacity baseline
+
+- Workers: 2
+- Maximum pods per worker: 35
+- Existing pods per worker: 12
+- Remaining combined pod capacity: 46
+
+## Phase 8 — Initial GitOps deployment
+
+### Delivery architecture
+
+- Separate application and GitOps repositories
+- Private GitHub deploy key
+- Helm application chart
+- Argo CD automated synchronization
+- Argo CD self-healing
+- Digest-based promotion
+- Staging and production namespaces
+
+### Staging
+
+- Disposable PostgreSQL and Redis
+- Application integration tests
+- Booking concurrency tests
+
+### Production-like environment
+
+- RDS PostgreSQL
+- ElastiCache Redis
+- AWS Application Load Balancer
+- External Secrets Operator
+- Horizontal Pod Autoscaler
+- PodDisruptionBudget
+- Rolling update deployment
+
+### Record actual evidence
+
+- GitOps staging commit:
+- GitOps production commit:
+- Staging test results:
+- Production pod count:
+- ALB healthy target count:
+- Application image ID:
+- Self-healing observation:
+- Deployment issues:
+- Recovery steps:
