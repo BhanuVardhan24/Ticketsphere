@@ -51,6 +51,7 @@ COPY --from=builder /install /opt/dependencies
 
 COPY main.py .
 COPY async_payments.py .
+COPY booking_services.py .
 COPY dispatcher.py .
 COPY worker.py .
 

@@ -2,6 +2,22 @@ const el = id => document.getElementById(id);
 let catalog = [], active = null, seat = null, filter = "All";
 let busy = false, mapVersion = 0, requestId = null, retryId = null;
 
+const categoryRoutes = {
+  Movie: "movies",
+  Train: "trains",
+  Bus: "buses"
+};
+
+function categoryRoute(event) {
+  const route = categoryRoutes[event.category];
+
+  if (!route) {
+    throw new Error("Unknown booking category");
+  }
+
+  return route;
+}
+
 function generateRequestId() {
   if (typeof globalThis.crypto?.randomUUID === "function") {
     return globalThis.crypto.randomUUID();
@@ -74,6 +90,9 @@ function renderCatalog() {
       selectEvent(catalog.find(e => filter === "All" || e.category === filter));
     });
     b.setAttribute("aria-pressed", String(category === filter));
+    b.disabled =
+      category !== "All" &&
+      !catalog.some(event => event.category === category);
     el("filters").append(b);
   }
   el("events").replaceChildren();
@@ -98,7 +117,7 @@ async function refreshMap() {
   controls();
   el("seats").replaceChildren();
   try {
-    const rows = await api(`/api/events/${active.id}/seats`);
+    const rows = await api(`/api/${categoryRoute(active)}/events/${active.id}/seats`);
     if (version !== mapVersion) return;
     for (const row of rows) {
       const b = button(String(row.seat_no), () => {
@@ -158,7 +177,7 @@ async function pay(retry) {
 
     const path = retry
       ? `/api/payments/${retryId}/retry`
-      : `/api/events/${active.id}/checkout`;
+      : `/api/${categoryRoute(active)}/events/${active.id}/checkout`;
 
     const options = retry
       ? { method: "POST" }
@@ -249,15 +268,56 @@ el("logout").onclick = async () => {
 
 async function start() {
   const user = await api("/api/me");
-  catalog = await api("/api/events");
+
+  const categories = [
+    "movies",
+    "trains",
+    "buses"
+  ];
+
+  const results = await Promise.allSettled(
+    categories.map(category =>
+      api(`/api/${category}/events`)
+    )
+  );
+
+  const unavailable = [];
+
+  catalog = [];
+
+  results.forEach((result, index) => {
+    if (result.status === "fulfilled") {
+      catalog.push(...result.value);
+    } else {
+      unavailable.push(categories[index]);
+    }
+  });
+
   el("booking").hidden = false;
+
+  if (unavailable.length > 0) {
+    el("error").textContent =
+      `Temporarily unavailable: ${unavailable.join(", ")}`;
+  } else {
+    el("error").textContent = "";
+  }
+
   if (!catalog.length) {
-    el("summary").textContent = "No listings for this date.";
+    el("summary").textContent =
+      "No listings are currently available.";
+
     return;
   }
-  const day = new Intl.DateTimeFormat("en-IN", { dateStyle: "full" })
-    .format(new Date(`${catalog[0].service_date}T12:00:00`));
-  el("summary").textContent = `${day} · ${catalog.length} listings · Signed in as ${user.display_name}`;
+
+  const day = new Intl.DateTimeFormat("en-IN", {
+    dateStyle: "full"
+  }).format(
+    new Date(`${catalog[0].service_date}T12:00:00`)
+  );
+
+  el("summary").textContent =
+    `${day} · ${catalog.length} listings · Signed in as ${user.display_name}`;
+
   await selectEvent(catalog[0]);
 }
 

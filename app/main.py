@@ -11,6 +11,14 @@ from typing import Annotated, Literal
 from uuid import UUID, uuid4
 
 from async_payments import create_payment, payment_result, retry_payment
+from booking_services import (
+    SERVICE_DISABLED,
+    SERVICE_MODE,
+    checkout_event,
+    get_catalog,
+    get_seat_map,
+    validate_service,
+)
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
@@ -34,7 +42,7 @@ async def lifespan(app: FastAPI):
     db = ConnectionPool(
         os.environ["DATABASE_URL"],
         min_size=1,
-        max_size=8,
+        max_size=int(os.getenv("DB_POOL_MAX", "4")),
         timeout=4,
         kwargs={"row_factory": dict_row, "connect_timeout": 3},
         open=False,
@@ -130,7 +138,11 @@ def booking_page(request: Request):
 
 @app.get("/healthz")
 def health():
-    return {"status": "alive"}
+    return {
+        "status": "alive",
+        "service": SERVICE_MODE,
+        "version": os.getenv("APP_VERSION", "local"),
+    }
 
 
 @app.get("/readyz")
@@ -495,3 +507,107 @@ def get_payment_status(
         raise HTTPException(404, "Payment unavailable")
     return payment_result(payment)
 
+@app.get("/version")
+def version():
+    return {
+        "application": "ticketsphere",
+        "version": os.getenv("APP_VERSION", "local"),
+        "service": SERVICE_MODE,
+        "environment": os.getenv("ENVIRONMENT", "local"),
+        "async_payments": ASYNC_PAYMENTS,
+        "service_disabled": SERVICE_DISABLED,
+    }
+
+@app.get("/api/{category}/events")
+def category_events(
+    category: str,
+    response: Response,
+    account: CurrentAccount,
+):
+    return get_catalog(
+        app,
+        category,
+        SERVICE_DATE,
+        response,
+    )
+
+
+@app.get("/api/{category}/events/{event_id}/seats")
+def category_seats(
+    category: str,
+    event_id: int,
+    response: Response,
+    account: CurrentAccount,
+):
+    return get_seat_map(
+        app,
+        category,
+        event_id,
+        SERVICE_DATE,
+        response,
+    )
+
+
+@app.post("/api/{category}/events/{event_id}/checkout")
+def category_checkout(
+    category: str,
+    event_id: int,
+    body: Checkout,
+    response: Response,
+    account: CurrentAccount,
+):
+    if not ASYNC_PAYMENTS:
+        validate_service(category)
+
+        category_name = {
+            "movies": "Movie",
+            "trains": "Train",
+            "buses": "Bus",
+        }[category]
+
+        with app.state.db.connection() as conn:
+            event = conn.execute(
+                """
+                SELECT id
+                FROM events
+                WHERE id = %s
+                  AND category = %s
+                  AND service_date = %s
+                """,
+                (event_id, category_name, SERVICE_DATE),
+            ).fetchone()
+
+        if not event:
+            raise HTTPException(
+                status_code=404,
+                detail="Event unavailable for this category",
+            )
+
+        return checkout(
+            event_id,
+            body,
+            response,
+            account,
+        )
+
+    return checkout_event(
+        app,
+        category,
+        event_id,
+        body,
+        account,
+        SERVICE_DATE,
+        response,
+    )
+
+
+@app.get("/api/{category}/version")
+def category_version(category: str):
+    validate_service(category)
+
+    return {
+        "service": SERVICE_MODE,
+        "category": category,
+        "version": os.getenv("APP_VERSION", "local"),
+        "environment": os.getenv("ENVIRONMENT", "local"),
+    }
