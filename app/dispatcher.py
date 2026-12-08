@@ -4,11 +4,10 @@ import time
 
 import boto3
 import psycopg
-from botocore.config import Config
-from psycopg.rows import dict_row
-
 from async_payments import expire_reservations
-
+from botocore.config import Config
+from botocore.exceptions import BotoCoreError, ClientError
+from psycopg.rows import dict_row
 
 DATABASE_URL = os.environ["DATABASE_URL"]
 QUEUE_URL = os.environ["PAYMENT_QUEUE_URL"]
@@ -111,7 +110,7 @@ def main():
                     if not published:
                         time.sleep(1)
 
-        except Exception as error:
+        except (psycopg.Error, BotoCoreError, ClientError) as error:
             log(
                 "dispatcher_error",
                 error_type=type(error).__name__,

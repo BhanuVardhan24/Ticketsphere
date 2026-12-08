@@ -5,11 +5,10 @@ from uuid import UUID
 
 import boto3
 import psycopg
-from botocore.config import Config
-from psycopg.rows import dict_row
-
 from async_payments import process_message
-
+from botocore.config import Config
+from botocore.exceptions import BotoCoreError, ClientError
+from psycopg.rows import dict_row
 
 DATABASE_URL = os.environ["DATABASE_URL"]
 QUEUE_URL = os.environ["PAYMENT_QUEUE_URL"]
@@ -104,14 +103,22 @@ def main():
                 try:
                     handle_message(message)
 
-                except Exception as error:
+                except (
+                    psycopg.Error,
+                    BotoCoreError,
+                    ClientError,
+                    ValueError,
+                    KeyError,
+                    TypeError,
+                    AttributeError,
+                ) as error:
                     log(
                         "message_processing_error",
                         message_id=message["MessageId"],
                         error_type=type(error).__name__,
                     )
 
-        except Exception as error:
+        except (BotoCoreError, ClientError) as error:
             log(
                 "worker_receive_error",
                 error_type=type(error).__name__,

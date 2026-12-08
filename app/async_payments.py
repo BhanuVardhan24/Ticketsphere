@@ -3,7 +3,6 @@ from uuid import uuid4
 
 from fastapi import HTTPException
 
-
 RESERVATION_SECONDS = int(
     os.getenv("RESERVATION_SECONDS", "300")
 )

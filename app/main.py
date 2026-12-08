@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Annotated, Literal
 from uuid import UUID, uuid4
 
+from async_payments import create_payment, payment_result, retry_payment
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
@@ -18,8 +19,6 @@ from psycopg_pool import ConnectionPool
 from pydantic import BaseModel, Field
 from redis import Redis
 from redis.exceptions import RedisError
-
-from async_payments import create_payment, payment_result, retry_payment
 
 STATIC = Path(__file__).parent / "static"
 SERVICE_DATE = date.fromisoformat(os.getenv("SERVICE_DATE", "2026-12-12"))
