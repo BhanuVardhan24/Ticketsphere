@@ -37,3 +37,211 @@ input { border:1px solid #a5b7a9; border-radius:8px; padding:10px; margin:5px 0 
 #scenario { width: 100%; margin: 6px 0 15px; padding: 10px; border-radius: 8px; font: inherit; }
 #retry { margin-top: 10px; background: #725019; }
 #error { color: #8b3025; }
+
+.main-navigation {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 32px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #ccd5c8;
+}
+
+.main-navigation button {
+  padding: 12px 22px;
+  border-radius: 10px;
+  background: transparent;
+  border: 1px solid #b8c7b9;
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.main-navigation button[aria-pressed="true"] {
+  background: #164c40;
+  color: white;
+  border-color: #164c40;
+}
+
+.history-description {
+  color: #526d62;
+  font-size: 17px;
+}
+
+.history-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: 28px 0 20px;
+}
+
+.history-filters {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.history-filters button,
+.history-pagination button,
+#refresh-history {
+  border: 1px solid #b8c7b9;
+  background: #fffef9;
+  padding: 9px 17px;
+  border-radius: 9px;
+  font-weight: 600;
+}
+
+.history-filters button[aria-pressed="true"] {
+  background: #164c40;
+  color: white;
+}
+
+#refresh-history {
+  color: #164c40;
+}
+
+#history-summary {
+  color: #526d62;
+  font-weight: 600;
+}
+
+.history-card {
+  border-radius: 18px;
+  border: 1px solid #ccd5c8;
+  background: #fffef9;
+  padding: 26px;
+  margin-bottom: 18px;
+}
+
+.history-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 20px;
+  padding-bottom: 20px;
+  border-bottom: 1px dashed #cad6ca;
+}
+
+.history-category {
+  font-size: 13px;
+  font-weight: 750;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: #47725f;
+}
+
+.history-title {
+  font-size: 28px;
+  margin: 6px 0;
+}
+
+.history-venue {
+  margin: 0;
+  color: #5c756a;
+}
+
+.booking-status {
+  font-size: 12px;
+  font-weight: 750;
+  padding: 8px 14px;
+  border-radius: 30px;
+  letter-spacing: 0.6px;
+}
+
+.status-confirmed {
+  background: #d9f3df;
+  color: #176339;
+}
+
+.status-failed {
+  background: #fce3df;
+  color: #a13227;
+}
+
+.status-pending {
+  background: #fff0c8;
+  color: #805c08;
+}
+
+.history-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+  padding: 24px 0;
+}
+
+.history-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.field-label {
+  color: #698075;
+  font-size: 13px;
+}
+
+.field-value {
+  font-size: 15px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.history-references {
+  border-top: 1px dashed #cad6ca;
+  padding-top: 12px;
+}
+
+.reference {
+  font-family: monospace;
+  color: #526d62;
+  margin: 5px 0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.history-pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 18px;
+  margin: 28px 0 50px;
+}
+
+.history-pagination button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.history-empty {
+  background: #fffef9;
+  border: 1px dashed #b8c7b9;
+  border-radius: 16px;
+  padding: 48px 20px;
+  text-align: center;
+  color: #526d62;
+}
+
+@media (max-width: 750px) {
+  .history-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .history-card {
+    padding: 18px;
+  }
+
+  .history-card-header {
+    flex-wrap: wrap;
+  }
+
+  .history-title {
+    font-size: 23px;
+  }
+
+  .main-navigation button {
+    padding: 10px 14px;
+    font-size: 14px;
+  }
+}

@@ -313,3 +313,107 @@ def retry(payment_id: UUID, account: CurrentAccount):
         if payment["status"] == "failed":
             return process_payment(conn, payment, account)
         return {k: payment[k] for k in ("id", "status", "attempts", "booking_ref", "scenario")}
+
+@app.get("/api/bookings")
+def booking_history(
+    response: Response,
+    account: CurrentAccount,
+    page: int = 1,
+    status: Literal[
+        "all",
+        "confirmed",
+        "failed",
+        "pending",
+    ] = "all",
+):
+    response.headers["Cache-Control"] = "private, no-store"
+
+    page_size = 10
+    offset = (page - 1) * page_size
+
+    if page < 1 or page > 100000:
+        raise HTTPException(422, "Invalid page number")
+
+    filters = {
+        "all": None,
+        "confirmed": ["succeeded"],
+        "failed": ["failed", "seat_taken"],
+        "pending": ["pending"],
+    }
+
+    selected_statuses = filters[status]
+
+    where_clause = "p.account_id = %s"
+
+    parameters = [account["id"]]
+
+    if selected_statuses:
+        where_clause += " AND p.status = ANY(%s)"
+        parameters.append(selected_statuses)
+
+    with app.state.db.connection() as conn:
+        total = conn.execute(
+            f"""
+            SELECT COUNT(*) AS total
+            FROM payments p
+            WHERE {where_clause}
+            """,
+            parameters,
+        ).fetchone()["total"]
+
+        records = conn.execute(
+            f"""
+            SELECT
+                p.id AS payment_id,
+                p.booking_ref AS booking_reference,
+                p.status AS payment_status,
+                p.attempts,
+                p.seat_no,
+                p.created_at,
+                p.updated_at,
+
+                e.id AS event_id,
+                e.category,
+                e.title,
+                e.venue,
+                e.departure,
+                e.price_inr,
+                e.service_date,
+
+                b.created_at AS booked_at,
+
+                CASE
+                    WHEN p.status = 'succeeded'
+                        THEN 'confirmed'
+                    WHEN p.status = 'pending'
+                        THEN 'pending'
+                    ELSE 'failed'
+                END AS booking_status
+
+            FROM payments p
+
+            JOIN events e
+              ON e.id = p.event_id
+
+            LEFT JOIN bookings b
+              ON b.reference = p.booking_ref
+              AND b.account_id = p.account_id
+
+            WHERE {where_clause}
+
+            ORDER BY
+                p.created_at DESC NULLS LAST,
+                p.id DESC
+
+            LIMIT %s OFFSET %s
+            """,
+            [*parameters, page_size, offset],
+        ).fetchall()
+
+    return {
+        "page": page,
+        "page_size": page_size,
+        "total": total,
+        "total_pages": (total + page_size - 1) // page_size,
+        "bookings": records,
+    }

@@ -1,41 +1,234 @@
 <!doctype html>
 <html lang="en">
+
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  >
+
   <title>TicketSphere | Book tickets</title>
-  <link rel="stylesheet" href="/static/style.css">
+
+  <link
+    rel="stylesheet"
+    href="/static/style.css"
+  >
+
   <script defer src="/static/app.js"></script>
+  <script defer src="/static/history.js"></script>
 </head>
+
 <body>
+
   <header>
     <div class="wrap brand">
-      <span class="mark">T</span> TicketSphere
-      <button type="button" id="logout">Sign out</button>
+
+      <span class="mark">T</span>
+
+      TicketSphere
+
+      <button type="button" id="logout">
+        Sign out
+      </button>
+
     </div>
   </header>
+
   <main class="wrap" id="booking" hidden>
-    <h1>Book your next seat.</h1>
-    <p id="summary"></p>
-    <nav id="filters" aria-label="Filter listings"></nav>
-    <div class="layout">
-      <section id="events" aria-label="Listings"></section>
-      <section class="panel">
-        <h2 id="selection">Choose a listing</h2>
-        <p id="details"></p>
-        <div id="seats" aria-label="Seat map"></div>
-        <label for="scenario">Payment simulation</label>
-        <select id="scenario">
-          <option value="success">Payment succeeds</option>
-          <option value="failed">Payment fails</option>
-          <option value="retry_success">First attempt fails, retry succeeds</option>
-        </select>
-        <button class="confirm" id="pay" disabled>Choose a seat</button>
-        <button class="confirm" id="retry" hidden>Retry payment</button>
-        <p id="message" role="status"></p>
-      </section>
+
+    <div class="main-navigation">
+
+      <button
+        type="button"
+        id="show-catalog"
+        aria-pressed="true"
+      >
+        Book Tickets
+      </button>
+
+      <button
+        type="button"
+        id="show-history"
+        aria-pressed="false"
+      >
+        My Bookings
+      </button>
+
     </div>
+
+    <section id="catalog-section">
+
+      <h1>Book your next seat.</h1>
+
+      <p id="summary"></p>
+
+      <nav
+        id="filters"
+        aria-label="Filter listings"
+      ></nav>
+
+      <div class="layout">
+
+        <section
+          id="events"
+          aria-label="Listings"
+        ></section>
+
+        <section class="panel">
+
+          <h2 id="selection">
+            Choose a listing
+          </h2>
+
+          <p id="details"></p>
+
+          <div
+            id="seats"
+            aria-label="Seat map"
+          ></div>
+
+          <label for="scenario">
+            Payment simulation
+          </label>
+
+          <select id="scenario">
+
+            <option value="success">
+              Payment succeeds
+            </option>
+
+            <option value="failed">
+              Payment fails
+            </option>
+
+            <option value="retry_success">
+              First attempt fails, retry succeeds
+            </option>
+
+          </select>
+
+          <button
+            class="confirm"
+            id="pay"
+            disabled
+          >
+            Choose a seat
+          </button>
+
+          <button
+            class="confirm"
+            id="retry"
+            hidden
+          >
+            Retry payment
+          </button>
+
+          <p id="message" role="status"></p>
+
+        </section>
+
+      </div>
+
+    </section>
+
+    <section id="history-section" hidden>
+
+      <h1>My Bookings</h1>
+
+      <p class="history-description">
+        View your reservations and payment history.
+      </p>
+
+      <div class="history-toolbar">
+
+        <div
+          class="history-filters"
+          id="history-filters"
+        >
+
+          <button
+            type="button"
+            data-status="all"
+            aria-pressed="true"
+          >
+            All
+          </button>
+
+          <button
+            type="button"
+            data-status="confirmed"
+            aria-pressed="false"
+          >
+            Confirmed
+          </button>
+
+          <button
+            type="button"
+            data-status="pending"
+            aria-pressed="false"
+          >
+            Pending
+          </button>
+
+          <button
+            type="button"
+            data-status="failed"
+            aria-pressed="false"
+          >
+            Failed
+          </button>
+
+        </div>
+
+        <button
+          type="button"
+          id="refresh-history"
+        >
+          Refresh
+        </button>
+
+      </div>
+
+      <p id="history-summary"></p>
+
+      <div
+        id="history-list"
+        aria-live="polite"
+      ></div>
+
+      <div class="history-pagination">
+
+        <button
+          type="button"
+          id="history-previous"
+          disabled
+        >
+          Previous
+        </button>
+
+        <span id="history-page"></span>
+
+        <button
+          type="button"
+          id="history-next"
+          disabled
+        >
+          Next
+        </button>
+
+      </div>
+
+    </section>
+
   </main>
-  <p class="wrap" id="error" role="alert"></p>
+
+  <p
+    class="wrap"
+    id="error"
+    role="alert"
+  ></p>
+
 </body>
 </html>
