@@ -124,6 +124,10 @@ jobs:
         run: |
           docker compose exec -T api python - < tests/async_payments_test.py
 
+      - name: Test independent booking category APIs
+        run: |
+          docker compose exec -T api python - < tests/category_services.py
+
       - name: Run concurrent booking test
         run: |
           docker compose exec -T api python - < tests/booking_race.py
