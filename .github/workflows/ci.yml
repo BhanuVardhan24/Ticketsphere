@@ -69,6 +69,7 @@ jobs:
       - name: Validate frontend JavaScript
         run: |
           node --check app/static/app.js
+          node --check app/static/history.js
           node --check app/static/auth.js
 
       - name: Test HTTP payment UUID compatibility
@@ -114,6 +115,10 @@ jobs:
       - name: Run application integration tests
         run: |
           docker compose exec -T api python - < tests/integration.py
+
+      - name: Run booking history authorization tests
+        run: |
+          docker compose exec -T api python - < tests/booking_history.py
 
       - name: Run concurrent booking test
         run: |
