@@ -50,6 +50,10 @@ RUN python -m pip uninstall -y pip \
 COPY --from=builder /install /opt/dependencies
 
 COPY main.py .
+COPY async_payments.py .
+COPY dispatcher.py .
+COPY worker.py .
+
 COPY static ./static
 
 USER 10001:10001
