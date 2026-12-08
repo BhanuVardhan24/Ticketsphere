@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Annotated, Literal
 from uuid import UUID, uuid4
 
+from async_payments import create_payment, payment_result, retry_payment
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
@@ -21,6 +22,7 @@ from redis.exceptions import RedisError
 
 STATIC = Path(__file__).parent / "static"
 SERVICE_DATE = date.fromisoformat(os.getenv("SERVICE_DATE", "2026-12-12"))
+ASYNC_PAYMENTS = os.getenv("ASYNC_PAYMENTS", "false").lower() == "true"
 CATALOG_KEY = f"ticketsphere:catalog:v2:{SERVICE_DATE}"
 COOKIE = "ts_session"
 SESSION_SECONDS = 8 * 60 * 60
@@ -229,14 +231,35 @@ def events(response: Response, account: CurrentAccount):
 
 
 @app.get("/api/events/{event_id}/seats")
-def seats(event_id: int, response: Response, account: CurrentAccount):
+def seats(
+    event_id: int,
+    response: Response,
+    account: CurrentAccount,
+):
     response.headers["Cache-Control"] = "private, no-store"
     with app.state.db.connection() as conn:
         rows = conn.execute(
-            """SELECT s.seat_no, b.reference IS NULL AS available
-               FROM seats s JOIN events e ON e.id = s.event_id
-               LEFT JOIN bookings b ON (b.event_id, b.seat_no) = (s.event_id, s.seat_no)
-               WHERE s.event_id = %s AND e.service_date = %s ORDER BY s.seat_no""",
+            """
+            SELECT
+                s.seat_no,
+                (
+                    b.reference IS NULL
+                    AND r.payment_id IS NULL
+                ) AS available
+            FROM seats s
+            JOIN events e
+              ON e.id = s.event_id
+            LEFT JOIN bookings b
+              ON b.event_id = s.event_id
+              AND b.seat_no = s.seat_no
+            LEFT JOIN seat_reservations r
+              ON r.event_id = s.event_id
+              AND r.seat_no = s.seat_no
+              AND r.expires_at > clock_timestamp()
+            WHERE s.event_id = %s
+              AND e.service_date = %s
+            ORDER BY s.seat_no
+            """,
             (event_id, SERVICE_DATE),
         ).fetchall()
     if not rows:
@@ -273,7 +296,25 @@ def process_payment(conn, payment, account):
 
 
 @app.post("/api/events/{event_id}/checkout")
-def checkout(event_id: int, body: Checkout, account: CurrentAccount):
+def checkout(
+    event_id: int,
+    body: Checkout,
+    response: Response,
+    account: CurrentAccount,
+):
+    if ASYNC_PAYMENTS:
+        with app.state.db.connection() as conn:
+            result = create_payment(
+                conn,
+                event_id,
+                body,
+                account,
+                SERVICE_DATE,
+            )
+        if result["status"] == "pending":
+            response.status_code = 202
+        return result
+
     with app.state.db.connection() as conn:
         seat = conn.execute(
             """SELECT 1 FROM seats s JOIN events e ON e.id = s.event_id
@@ -300,7 +341,22 @@ def checkout(event_id: int, body: Checkout, account: CurrentAccount):
 
 
 @app.post("/api/payments/{payment_id}/retry")
-def retry(payment_id: UUID, account: CurrentAccount):
+def retry(
+    payment_id: UUID,
+    response: Response,
+    account: CurrentAccount,
+):
+    if ASYNC_PAYMENTS:
+        with app.state.db.connection() as conn:
+            result = retry_payment(
+                conn,
+                payment_id,
+                account,
+            )
+        if result["status"] == "pending":
+            response.status_code = 202
+        return result
+
     with app.state.db.connection() as conn:
         payment = conn.execute(
             """SELECT * FROM payments WHERE id = %s AND account_id = %s FOR UPDATE""",
@@ -417,3 +473,25 @@ def booking_history(
         "total_pages": (total + page_size - 1) // page_size,
         "bookings": records,
     }
+
+
+@app.get("/api/payments/{payment_id}")
+def get_payment_status(
+    payment_id: UUID,
+    response: Response,
+    account: CurrentAccount,
+):
+    response.headers["Cache-Control"] = "private, no-store"
+    with app.state.db.connection() as conn:
+        payment = conn.execute(
+            """
+            SELECT *
+            FROM payments
+            WHERE id = %s AND account_id = %s
+            """,
+            (payment_id, account["id"]),
+        ).fetchone()
+    if not payment:
+        raise HTTPException(404, "Payment unavailable")
+    return payment_result(payment)
+

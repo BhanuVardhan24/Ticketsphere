@@ -130,35 +130,105 @@ function selectEvent(e) {
   return refreshMap();
 }
 
+async function waitForPayment(paymentId) {
+  for (let attempt = 0; attempt < 60; attempt++) {
+    await new Promise(resolve => setTimeout(resolve, 2000));
+
+    const result = await api(`/api/payments/${paymentId}`);
+
+    if (result.status !== "pending") {
+      return result;
+    }
+
+    el("message").textContent =
+      `Payment processing… ${2 * (attempt + 1)} seconds`;
+  }
+
+  return null;
+}
+
 async function pay(retry) {
   if (busy || !seat) return;
+
   busy = true;
   controls();
+
   try {
     requestId ??= generateRequestId();
-    const path = retry ? `/api/payments/${retryId}/retry` : `/api/events/${active.id}/checkout`;
-    const options = retry ? { method: "POST" } : {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ seat_no: seat, scenario: el("scenario").value, request_id: requestId })
-    };
-    const result = await api(path, options);
-    retryId = null;
-    if (result.status === "succeeded") {
-      el("message").textContent = `Payment successful on attempt ${result.attempts}. Seat ${seat} booked. Reference ${result.booking_ref}`;
-      requestId = null;
-      await refreshMap();
-    } else if (result.status === "seat_taken") {
-      el("message").textContent = "Another passenger booked this seat. Choose a different seat.";
-      requestId = null;
-      await refreshMap();
-    } else {
-      el("message").textContent = `Payment failed on attempt ${result.attempts}. Your seat was not booked.`;
-      if (result.scenario === "retry_success") retryId = result.id;
-      else requestId = null;
+
+    const path = retry
+      ? `/api/payments/${retryId}/retry`
+      : `/api/events/${active.id}/checkout`;
+
+    const options = retry
+      ? { method: "POST" }
+      : {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            seat_no: seat,
+            scenario: el("scenario").value,
+            request_id: requestId
+          })
+        };
+
+    let result = await api(path, options);
+
+    if (result.status === "pending") {
+      el("message").textContent =
+        "Payment submitted. Waiting for confirmation…";
+
+      result = await waitForPayment(result.id);
+
+      if (!result) {
+        el("message").textContent =
+          "Payment is still pending. Check My Bookings for updates.";
+
+        await refreshMap();
+
+        requestId = null;
+        retryId = null;
+
+        return;
+      }
     }
-  } catch (err) {
-    el("message").textContent = `${err.message} You can try the same action again.`;
+
+    retryId = null;
+
+    if (result.status === "succeeded") {
+      el("message").textContent =
+        `Payment successful on attempt ${result.attempts}. ` +
+        `Seat ${seat} confirmed. Reference ${result.booking_ref}`;
+
+      requestId = null;
+
+      await refreshMap();
+
+    } else if (result.status === "seat_taken") {
+      el("message").textContent =
+        "This seat is already booked.";
+
+      requestId = null;
+
+      await refreshMap();
+
+    } else {
+      el("message").textContent =
+        result.failure_reason || "Payment failed.";
+
+      if (result.scenario === "retry_success") {
+        retryId = result.id;
+      } else {
+        requestId = null;
+      }
+    }
+
+  } catch (error) {
+    el("message").textContent =
+      `${error.message} Check My Bookings before submitting again.`;
+
   } finally {
     busy = false;
     controls();
