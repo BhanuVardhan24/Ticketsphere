@@ -2,6 +2,35 @@ const el = id => document.getElementById(id);
 let catalog = [], active = null, seat = null, filter = "All";
 let busy = false, mapVersion = 0, requestId = null, retryId = null;
 
+function generateRequestId() {
+  if (typeof globalThis.crypto?.randomUUID === "function") {
+    return globalThis.crypto.randomUUID();
+  }
+
+  if (typeof globalThis.crypto?.getRandomValues !== "function") {
+    throw new Error("This browser cannot generate a secure payment ID.");
+  }
+
+  const bytes = new Uint8Array(16);
+
+  globalThis.crypto.getRandomValues(bytes);
+
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+
+  const hex = Array.from(bytes, byte =>
+    byte.toString(16).padStart(2, "0")
+  ).join("");
+
+  return [
+    hex.slice(0, 8),
+    hex.slice(8, 12),
+    hex.slice(12, 16),
+    hex.slice(16, 20),
+    hex.slice(20, 32)
+  ].join("-");
+}
+
 async function api(path, options = {}) {
   const res = await fetch(path, { cache: "no-store", ...options });
   if (res.status === 401) {
@@ -106,7 +135,7 @@ async function pay(retry) {
   busy = true;
   controls();
   try {
-    requestId ??= crypto.randomUUID();
+    requestId ??= generateRequestId();
     const path = retry ? `/api/payments/${retryId}/retry` : `/api/events/${active.id}/checkout`;
     const options = retry ? { method: "POST" } : {
       method: "POST",
