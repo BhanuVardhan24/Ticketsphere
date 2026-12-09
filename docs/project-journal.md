@@ -238,3 +238,55 @@ The manually attached policy was reconciled with Terraform.
 - Self-healing observation:
 - Deployment issues:
 - Recovery steps:
+
+## Phase 8.4 — Independent booking services
+
+### Release
+
+Version: V1.2.0
+Previous recovery version: V1.1.0
+
+Previous image digest:
+sha256:c640697340db484d06c937fadd4f95b2673727677855016a0764f1df8c17e839
+
+New image digest:
+
+### Architecture changes
+
+- Separate movie, train and bus Deployments
+- Independent Kubernetes Services
+- ALB path-based routing
+- Category-specific Redis cache keys
+- Independent HPA configurations
+- Independent PodDisruptionBudgets
+- Category failure injection setting
+- Shared authentication sessions
+- Shared asynchronous payment infrastructure
+
+### Staging failure isolation
+
+Movie service disabled:
+Movie HTTP status:
+Train HTTP status:
+Bus HTTP status:
+Booking history availability:
+Successful unaffected booking:
+Recovery time:
+
+### Production capacity
+
+Total application pods:
+Total cluster pods:
+Node CPU:
+Node memory:
+Healthy ALB targets:
+Database connection budget:
+
+### Lessons learned
+
+- Service decomposition
+- Layer 7 routing
+- Independent scaling
+- Failure isolation
+- Database connection budgeting
+- GitOps recovery
