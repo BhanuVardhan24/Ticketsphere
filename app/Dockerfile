@@ -54,6 +54,7 @@ COPY async_payments.py .
 COPY booking_services.py .
 COPY dispatcher.py .
 COPY worker.py .
+COPY instrumentation.py .
 
 COPY static ./static
 
