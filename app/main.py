@@ -22,6 +22,7 @@ from booking_services import (
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
+from instrumentation import install_metrics
 from psycopg.rows import dict_row
 from psycopg_pool import ConnectionPool
 from pydantic import BaseModel, Field
@@ -64,6 +65,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="TicketSphere", lifespan=lifespan)
+install_metrics(app, pool_getter=lambda: getattr(app.state, "db", None))
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
 

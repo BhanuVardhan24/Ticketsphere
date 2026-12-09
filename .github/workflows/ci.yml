@@ -92,8 +92,14 @@ jobs:
 
       - name: Start integration environment
         run: |
-          docker compose up -d --no-build --wait --wait-timeout 150
-          docker compose ps
+          if docker compose up -d --no-build --wait --wait-timeout 150; then
+            docker compose ps
+          else
+            status=$?
+            docker compose ps -a
+            docker compose logs --no-color --tail=150 api
+            exit "$status"
+          fi
 
       - name: Verify PostgreSQL
         run: |
