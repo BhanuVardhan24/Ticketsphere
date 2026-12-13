@@ -1,42 +1,271 @@
-:root { font: 16px/1.5 "Segoe UI",system-ui,sans-serif; color:#142e29; background:#f5f4ec; }
-* { box-sizing:border-box; }
-body { margin:0; }
-.wrap { max-width:1060px; margin:auto; padding:0 24px; }
-header { background:#123d34; color:white; }
-.brand { display:flex; align-items:center; gap:12px; height:70px; font-weight:750; font-size:21px; }
-.mark { display:grid; place-items:center; background:#ddf38c; color:#123d34; width:34px; height:34px; border-radius:9px; }
-h1 { font:600 clamp(40px,7vw,72px)/1.05 Georgia,serif; letter-spacing:-.055em; margin:48px 0 24px; }
-nav { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:26px; }
-button,input { font:inherit; }
-button { cursor:pointer; color:inherit; }
-nav button,.seat { background:#fff; border:1px solid #b8c7b9; border-radius:8px; padding:7px 16px; }
-button[aria-pressed="true"] { background:#164c40; color:white; }
-.layout { display:grid; grid-template-columns:1fr 1.1fr; gap:24px; align-items:start; padding-bottom:48px; }
-.event,.panel { background:#fffef9; border:1px solid #ccd5c8; border-radius:16px; }
-.event { display:block; width:100%; text-align:left; padding:20px; margin-bottom:12px; }
-.event.active { border:2px solid #246452; padding:19px; }
-.event small { color:#476c5d; font-weight:700; }
-.event strong { display:block; font:600 25px Georgia,serif; margin:5px 0; }
-.panel { padding:24px; }
-h2 { font:600 30px Georgia,serif; margin:0; }
-#details { color:#476657; }
-#seats { display:grid; grid-template-columns:repeat(6,1fr); gap:7px; margin:20px 0; }
-.seat { padding:8px 0; font-weight:650; }
-.seat:disabled { background:#e4e6df; color:#747c74; text-decoration:line-through; cursor:default; }
-label,input,.confirm { display:block; width:100%; }
-input { border:1px solid #a5b7a9; border-radius:8px; padding:10px; margin:5px 0 12px; }
-.confirm { border:0; border-radius:8px; padding:12px; background:#164c40; color:white; font-weight:700; }
-.confirm:disabled { background:#d8ded4; color:#566454; cursor:default; }
-#message { overflow-wrap:anywhere; margin-bottom:0; }
-@media(max-width:700px) { .layout { grid-template-columns:1fr; } .wrap { padding:0 16px; } }
-[hidden] { display: none !important; }
-.auth-wrap { max-width: 520px; padding-top: 56px; }
-.auth-wrap h1 { margin: 0 0 12px; font-size: 48px; }
-.auth-wrap nav { margin: 20px 0; }
-#logout { margin-left: auto; border: 1px solid #83a89a; border-radius: 8px; background: transparent; color: white; padding: 6px 14px; }
-#scenario { width: 100%; margin: 6px 0 15px; padding: 10px; border-radius: 8px; font: inherit; }
-#retry { margin-top: 10px; background: #725019; }
-#error { color: #8b3025; }
+
+:root {
+  font: 16px/1.5 "Segoe UI", system-ui, sans-serif;
+  color: #152E2B;
+  background: #F5F3EA;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #F5F3EA;
+  color: #152E2B;
+}
+
+.wrap {
+  max-width: 1060px;
+  margin: auto;
+  padding: 0 24px;
+}
+
+/* Header and branding */
+
+header {
+  background: #103D39;
+  color: white;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 70px;
+  font-weight: 750;
+  font-size: 21px;
+}
+
+.mark {
+  display: grid;
+  place-items: center;
+  background: #C8EEE1;
+  color: #103D39;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+}
+
+/* Typography */
+
+h1 {
+  font: 600 clamp(40px, 7vw, 72px)/1.05 Georgia, serif;
+  letter-spacing: -.055em;
+  margin: 48px 0 24px;
+}
+
+h2 {
+  font: 600 30px Georgia, serif;
+  margin: 0;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+  color: inherit;
+}
+
+/* Tabs and category navigation */
+
+nav {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 26px;
+}
+
+nav button,
+.seat {
+  background: #FFFFFF;
+  border: 1px solid #B8C7B9;
+  border-radius: 8px;
+  padding: 7px 16px;
+}
+
+button[aria-pressed="true"] {
+  background: #C8EEE1;
+  color: #103D39;
+  border-color: #C8EEE1;
+}
+
+/* Main booking layout */
+
+.layout {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  gap: 24px;
+  align-items: start;
+  padding-bottom: 48px;
+}
+
+.event,
+.panel {
+  background: #FFFFFF;
+  border: 1px solid #CCD5C8;
+  border-radius: 16px;
+}
+
+.event {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 20px;
+  margin-bottom: 12px;
+}
+
+.event.active {
+  border: 2px solid #12665B;
+  padding: 19px;
+}
+
+.event small {
+  color: #476C5D;
+  font-weight: 700;
+}
+
+.event strong {
+  display: block;
+  font: 600 25px Georgia, serif;
+  margin: 5px 0;
+}
+
+.panel {
+  padding: 24px;
+}
+
+#details {
+  color: #476657;
+}
+
+/* Seat selection */
+
+#seats {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 7px;
+  margin: 20px 0;
+}
+
+.seat {
+  padding: 8px 0;
+  font-weight: 650;
+}
+
+.seat:disabled {
+  background: #E4E6DF;
+  color: #747C74;
+  text-decoration: line-through;
+  cursor: default;
+}
+
+/* Forms */
+
+label,
+input,
+.confirm {
+  display: block;
+  width: 100%;
+}
+
+input {
+  border: 1px solid #A5B7A9;
+  border-radius: 8px;
+  padding: 10px;
+  margin: 5px 0 12px;
+  background: #FFFFFF;
+  color: #152E2B;
+}
+
+.confirm {
+  border: 0;
+  border-radius: 8px;
+  padding: 12px;
+  background: #12665B;
+  color: white;
+  font-weight: 700;
+  transition: background 0.2s ease;
+}
+
+.confirm:hover:not(:disabled) {
+  background: #0D5149;
+}
+
+.confirm:disabled {
+  background: #D8DED4;
+  color: #566454;
+  cursor: default;
+}
+
+#message {
+  overflow-wrap: anywhere;
+  margin-bottom: 0;
+}
+
+@media (max-width: 700px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+
+  .wrap {
+    padding: 0 16px;
+  }
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* Authentication page */
+
+.auth-wrap {
+  max-width: 520px;
+  padding-top: 56px;
+}
+
+.auth-wrap h1 {
+  margin: 0 0 12px;
+  font-size: 48px;
+}
+
+.auth-wrap nav {
+  margin: 20px 0;
+}
+
+#logout {
+  margin-left: auto;
+  border: 1px solid #83A89A;
+  border-radius: 8px;
+  background: transparent;
+  color: white;
+  padding: 6px 14px;
+}
+
+#scenario {
+  width: 100%;
+  margin: 6px 0 15px;
+  padding: 10px;
+  border-radius: 8px;
+  font: inherit;
+  background: #FFFFFF;
+  color: #152E2B;
+  border: 1px solid #A5B7A9;
+}
+
+#retry {
+  margin-top: 10px;
+  background: #725019;
+}
+
+#error {
+  color: #8B3025;
+}
+
+/* Main navigation */
 
 .main-navigation {
   display: flex;
@@ -44,26 +273,34 @@ input { border:1px solid #a5b7a9; border-radius:8px; padding:10px; margin:5px 0 
   gap: 12px;
   margin-top: 32px;
   padding-bottom: 18px;
-  border-bottom: 1px solid #ccd5c8;
+  border-bottom: 1px solid #CCD5C8;
 }
 
 .main-navigation button {
   padding: 12px 22px;
   border-radius: 10px;
-  background: transparent;
-  border: 1px solid #b8c7b9;
+  background: #FFFFFF;
+  border: 1px solid #B8C7B9;
   font-size: 16px;
   font-weight: 650;
+  color: #152E2B;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.main-navigation button:hover:not([aria-pressed="true"]) {
+  background: #E4F4EC;
 }
 
 .main-navigation button[aria-pressed="true"] {
-  background: #164c40;
-  color: white;
-  border-color: #164c40;
+  background: #C8EEE1;
+  color: #103D39;
+  border-color: #C8EEE1;
 }
 
+/* Booking history */
+
 .history-description {
-  color: #526d62;
+  color: #526D62;
   font-size: 17px;
 }
 
@@ -85,31 +322,41 @@ input { border:1px solid #a5b7a9; border-radius:8px; padding:10px; margin:5px 0 
 .history-filters button,
 .history-pagination button,
 #refresh-history {
-  border: 1px solid #b8c7b9;
-  background: #fffef9;
+  border: 1px solid #B8C7B9;
+  background: #FFFFFF;
+  color: #152E2B;
   padding: 9px 17px;
   border-radius: 9px;
   font-weight: 600;
 }
 
+.history-filters button:hover,
+.history-pagination button:hover:not(:disabled),
+#refresh-history:hover {
+  background: #E4F4EC;
+}
+
 .history-filters button[aria-pressed="true"] {
-  background: #164c40;
-  color: white;
+  background: #C8EEE1;
+  color: #103D39;
+  border-color: #C8EEE1;
 }
 
 #refresh-history {
-  color: #164c40;
+  color: #12665B;
 }
 
 #history-summary {
-  color: #526d62;
+  color: #526D62;
   font-weight: 600;
 }
 
+/* History cards */
+
 .history-card {
   border-radius: 18px;
-  border: 1px solid #ccd5c8;
-  background: #fffef9;
+  border: 1px solid #CCD5C8;
+  background: #FFFFFF;
   padding: 26px;
   margin-bottom: 18px;
 }
@@ -120,7 +367,7 @@ input { border:1px solid #a5b7a9; border-radius:8px; padding:10px; margin:5px 0 
   align-items: flex-start;
   gap: 20px;
   padding-bottom: 20px;
-  border-bottom: 1px dashed #cad6ca;
+  border-bottom: 1px dashed #CAD6CA;
 }
 
 .history-category {
@@ -128,7 +375,7 @@ input { border:1px solid #a5b7a9; border-radius:8px; padding:10px; margin:5px 0 
   font-weight: 750;
   text-transform: uppercase;
   letter-spacing: 1.5px;
-  color: #47725f;
+  color: #47725F;
 }
 
 .history-title {
@@ -138,8 +385,10 @@ input { border:1px solid #a5b7a9; border-radius:8px; padding:10px; margin:5px 0 
 
 .history-venue {
   margin: 0;
-  color: #5c756a;
+  color: #5C756A;
 }
+
+/* Booking status badges */
 
 .booking-status {
   font-size: 12px;
@@ -150,19 +399,21 @@ input { border:1px solid #a5b7a9; border-radius:8px; padding:10px; margin:5px 0 
 }
 
 .status-confirmed {
-  background: #d9f3df;
+  background: #D9F3DF;
   color: #176339;
 }
 
 .status-failed {
-  background: #fce3df;
-  color: #a13227;
+  background: #FCE3DF;
+  color: #A13227;
 }
 
 .status-pending {
-  background: #fff0c8;
-  color: #805c08;
+  background: #FFF0C8;
+  color: #805C08;
 }
+
+/* History details grid */
 
 .history-grid {
   display: grid;
@@ -189,17 +440,19 @@ input { border:1px solid #a5b7a9; border-radius:8px; padding:10px; margin:5px 0 
 }
 
 .history-references {
-  border-top: 1px dashed #cad6ca;
+  border-top: 1px dashed #CAD6CA;
   padding-top: 12px;
 }
 
 .reference {
   font-family: monospace;
-  color: #526d62;
+  color: #526D62;
   margin: 5px 0;
   font-size: 13px;
   overflow-wrap: anywhere;
 }
+
+/* History pagination */
 
 .history-pagination {
   display: flex;
@@ -215,13 +468,15 @@ input { border:1px solid #a5b7a9; border-radius:8px; padding:10px; margin:5px 0 
 }
 
 .history-empty {
-  background: #fffef9;
-  border: 1px dashed #b8c7b9;
+  background: #FFFFFF;
+  border: 1px dashed #B8C7B9;
   border-radius: 16px;
   padding: 48px 20px;
   text-align: center;
-  color: #526d62;
+  color: #526D62;
 }
+
+/* Responsive history layout */
 
 @media (max-width: 750px) {
   .history-grid {
